@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 PCD Mastery Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #818cf8; --secondary: #c084fc; --success: #10b981; --danger: #f43f5e; --bg: #020617; --card: rgba(30, 41, 59, 0.8);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg);
+            background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.2) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.2) 0px, transparent 50%);
+            color: #ffffff; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .container {
+            width: 95%; max-width: 750px; background: var(--card); backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1); padding: 45px; border-radius: 35px; box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.9); position: relative; z-index: 10;
+        }
+        #intro-section, #result-section { text-align: center; }
+        .intro-emoji { font-size: 60px; margin-bottom: 20px; display: block; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .warning-box { background: rgba(244, 63, 94, 0.1); border: 1px solid var(--danger); padding: 15px; border-radius: 15px; margin: 20px 0; font-size: 14px; color: #fda4af; }
+        #quiz-section { display: none; }
+        .progress-bar { height: 12px; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary)); box-shadow: 0 0 20px var(--primary); transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); border-radius: 20px; }
+        .question-text { font-size: 24px; line-height: 1.4; margin: 30px 0; font-weight: 700; color: #ffffff; }
+        .options-list { display: grid; gap: 12px; }
+        .option {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); padding: 18px 25px; border-radius: 18px;
+            cursor: pointer; transition: all 0.2s; color: #ffffff; font-size: 16px; text-align: left; font-weight: 600;
+        }
+        .option:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--primary); transform: translateX(8px); }
+        .option.correct { background: var(--success) !important; border-color: #ffffff; box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); }
+        .option.wrong { background: var(--danger) !important; border-color: #ffffff; animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        .btn-action {
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; padding: 18px 45px; border-radius: 16px;
+            font-weight: 800; cursor: pointer; font-size: 18px; margin-top: 20px;
+        }
+        /* EMOJI POPUP ANIMATION */
+        .emoji-popup {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 100px; pointer-events: none; opacity: 0; z-index: 100;
+        }
+        .emoji-animate { animation: popEmoji 0.8s ease-out forwards; }
+        @keyframes popEmoji {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -80%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -100%) scale(1); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="emoji-layer" class="emoji-popup"></div>
+
+    <div id="intro-section">
+        <span class="intro-emoji">🤖</span>
+        <h1>PCD MASTER CHALLENGE</h1>
+        <p style="color: #94a3b8; margin-top: 10px;">Siapkan matriks otakmu, jangan sampai kena Tilang Elektronik! 🚗</p>
+        <div class="warning-box">⚠️ AWAS: Jawaban salah bikin wajahmu buram (Noisy)!</div>
+        <button class="btn-action" onclick="startQuiz()">MULAI KUIS! 🔥</button>
+    </div>
+
+    <div id="quiz-section">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+            <p id="counter" style="font-weight: 800; color: var(--primary);">01/20</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.05); border-radius: 20px;"><div class="progress-bar" id="p-bar"></div></div>
+        <div id="q-wrapper"></div>
+    </div>
+
+    <div id="result-section" style="display:none;">
+        <h2 id="res-title">SKOR AKHIR</h2>
+        <div style="font-size: 90px; font-weight: 900; color: var(--primary);" id="score-text">0</div>
+        <p id="msg-text" style="margin-bottom: 30px; font-size: 18px;"></p>
+        <button class="btn-action" onclick="location.reload()">COBA LAGI 🔄</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Apa itu Citra Digital? 📸", a: ["Gambar analog", "Fungsi intensitas 2D diskrit", "Video mundur", "Suara radio"], c: 1 },
+        { q: "Pixel singkatan dari... 👾", a: ["Picture Element", "Picture Exit", "Pixel Electronic", "Power Element"], c: 0 },
+        { q: "Warna citra biner? ⚪⚫", a: ["16 warna", "256 warna", "2 warna (Hanya H&P)", "Jutaan"], c: 2 },
+        { q: "Proses kontinu ke digital? ⚡", a: ["Digitalisasi", "Rendering", "Printing", "Editing"], c: 0 },
+        { q: "Tujuan Restorasi? 🛠️", a: ["Filter IG", "Perkecil file", "Buang noise secara objektif", "Pelangi"], c: 2 },
+        { q: "Contoh noise populer? 🧂", a: ["Filter", "Salt and Pepper", "Watermark", "Subtitle"], c: 1 },
+        { q: "Frekuensi rendah mewakili? ☁️", a: ["Garis tajam", "Tekstur", "Area halus (langit)", "Noise"], c: 2 },
+        { q: "Filter blur di frekuensi? 🌫️", a: ["High-pass", "Low-pass", "Band-pass", "No-pass"], c: 1 },
+        { q: "Segmentasi ambang batas? 📏", a: ["Clustering", "Morphing", "Thresholding", "Scaling"], c: 2 },
+        { q: "Fungsi Segmentasi? ✂️", a: ["Gabung foto", "Pisahkan objek dari background", "Ubah resolusi", "Metadata"], c: 1 },
+        { q: "Deteksi garis tepi? ✍️", a: ["Edge Detection", "Balancing", "Zooming", "Cropping"], c: 0 },
+        { q: "Tujuan Deskripsi Bentuk? 📐", a: ["Tambah cahaya", "Fitur pengenal bentuk", "Ubah teks", "Sembunyi"], c: 1 },
+        { q: "Apa itu Ekstraksi Fitur? 🔍", a: ["Ambil info penting klasifikasi", "Potong acak", "Warna ulang", "Hapus data"], c: 0 },
+        { q: "Data latih AI disebut? 🧠", a: ["Testing", "Training", "Backup", "Deleted"], c: 1 },
+        { q: "Metode klasifikasi simpel? 📊", a: ["KNN", "Ms Word", "WinRAR", "Search"], c: 0 },
+        { q: "Labeling objek disebut? 🏷️", a: ["Segmentasi", "Klasifikasi", "Akuisisi", "Restorasi"], c: 1 },
+        { q: "ANPR digunakan untuk? 🚗", a: ["Wajah", "Plat Nomor Otomatis", "Suhu", "Cuaca"], c: 1 },
+        { q: "Smart City Security? 👮", a: ["Sensus", "CCTV Cerdas", "Pajak", "Bioskop"], c: 1 },
+        { q: "Risiko AI Tanpa Etika? ⚖️", a: ["RAM rusak", "Privasi & Bias data", "Monitor kedip", "Hilang"], c: 1 },
+        { q: "Responsible AI? 🛡️", a: ["Cepat", "Transparan & Adil", "Mahal", "Hardware"], c: 1 }
+    ];
+
+    let current = 0, score = 0;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(f, t) {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        o.type = t; o.frequency.value = f; g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        o.start(); g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3); o.stop(audioCtx.currentTime + 0.3);
+    }
+
+    function showEmoji(isCorrect) {
+        const el = document.getElementById('emoji-layer');
+        const correctEmojis = ["🎉", "✅", "🔥", "🙌"];
+        const wrongEmojis = ["❌", "💀", "👎", "🚫"];
+        el.innerText = isCorrect ? correctEmojis[Math.floor(Math.random()*4)] : wrongEmojis[Math.floor(Math.random()*4)];
+        el.classList.remove('emoji-animate');
+        void el.offsetWidth; // Trigger reflow
+        el.classList.add('emoji-animate');
+    }
+
+    function startQuiz() {
+        document.getElementById('intro-section').style.display = 'none';
+        document.getElementById('quiz-section').style.display = 'block';
+        render();
+    }
+
+    function render() {
+        const q = questions[current];
+        document.getElementById('q-wrapper').innerHTML = `
+            <div class="question-text">${q.q}</div>
+            <div class="options-list">${q.a.map((opt, i) => `<button class="option" onclick="handle(${i})">${opt}</button>`).join('')}</div>
+        `;
+        document.getElementById('p-bar').style.width = `${(current / questions.length) * 100}%`;
+        document.getElementById('counter').innerText = `${String(current + 1).padStart(2, '0')}/20`;
+    }
+
+    window.handle = (idx) => {
+        const correct = questions[current].c;
+        const btns = document.querySelectorAll('.option');
+        btns.forEach(b => b.style.pointerEvents = 'none');
+
+        if(idx === correct) {
+            btns[idx].classList.add('correct');
+            playSound(800, 'sine');
+            showEmoji(true);
+            score += 5;
+        } else {
+            btns[idx].classList.add('wrong');
+            btns[correct].classList.add('correct');
+            playSound(200, 'square');
+            showEmoji(false);
+        }
+
+        setTimeout(() => {
+            current++;
+            if(current < questions.length) render();
+            else finish();
+        }, 1200);
+    };
+
+    function finish() {
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        document.getElementById('score-text').innerText = score;
+        document.getElementById('msg-text').innerText = score >= 80 ? "SANGAT PRO! 💯" : "CUKUP OKE! 👍";
+    }
+</script>
+</body>
+</html>
